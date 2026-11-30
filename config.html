@@ -30,6 +30,13 @@ textarea { min-height: 80px; resize: vertical; font-family: Consolas, Monaco, mo
 .mode-badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 700; margin-left: 8px; vertical-align: middle; }
 .mode-online { background: #e8f5e9; color: #2e7d32; }
 .mode-local { background: #fff3e0; color: #e65100; }
+.folder-drop-zone { display: grid; align-content: center; justify-items: center; gap: 5px; min-height: 108px; padding: 15px 20px; margin-bottom: 20px; border: 2px dashed #7382b7; border-radius: 12px; background: #f8f9ff; color: #283865; text-align: center; overflow-wrap: anywhere; }
+.folder-drop-zone > * { pointer-events: none; }
+.folder-drop-zone strong { font-size: 17px; }
+.folder-drop-zone span { font-size: 13px; }
+.folder-drop-zone #folderDropName { color: #216239; font-weight: 600; }
+.folder-drop-zone #folderDropName:empty { display: none; }
+.folder-drop-zone.is-over { border-style: solid; border-color: #465bb1; background: #e8edff; }
 .status-bar { background: #fff; padding: 12px 20px; border-radius: 10px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 15px rgba(0,0,0,.08); flex-wrap: wrap; gap: 10px; font-size: 13px; }
 .status-bar .st-ok { color: #2e7d32; font-weight: 600; } .status-bar .st-warn { color: #c62828; font-weight: 600; }
 .section-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; background: #fff; padding: 12px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,.1); }
@@ -354,7 +361,6 @@ pre.export-pre { background: #2d2d2d; color: #f8f8f2; padding: 16px; border-radi
             <span id="mainModeBadge" class="mode-badge"></span>
         </h1>
         <div class="actions">
-            <button class="btn btn-ghost btn-sm hidden" id="btnConnect" data-i18n="btnConnect">📂 连接文件夹</button>
             <button class="btn btn-ghost btn-sm" id="btnReload" data-i18n="btnReload">🔄 重载 data.js</button>
             <button class="btn btn-ghost btn-sm" id="btnHistory" data-i18n="btnHistory">🕐 历史备份</button>
             <button class="btn btn-ghost btn-sm hidden" id="btnDataSource" data-i18n="btnDataSource">📡 数据源</button>
@@ -371,6 +377,11 @@ pre.export-pre { background: #2d2d2d; color: #f8f8f2; padding: 16px; border-radi
             <button class="btn btn-danger btn-sm" id="btnLogout" data-i18n="btnLogout">🚪 退出</button>
         </div>
     </div>
+    <section id="folderDropZone" class="folder-drop-zone hidden" aria-labelledby="folderDropTitle" aria-describedby="folderDropHelp">
+        <strong id="folderDropTitle" data-i18n="folderDropTitle">把含有 data.js 的整个文件夹拖到这里</strong>
+        <span id="folderDropHelp" data-i18n="folderDropHelp">请从文件管理器拖入文件夹，无需点击。连接不会自动保存。</span>
+        <span id="folderDropName" aria-live="polite"></span>
+    </section>
     <div class="status-bar">
         <div><span id="sourceLabel">来源：</span><span id="folderStatus" class="st-warn">未连接</span></div>
         <div><span data-i18n="stDataJs">data.js：</span><span id="dataStatus" class="st-warn" data-i18n="stNotLoaded">未加载</span></div>
@@ -540,8 +551,11 @@ pre.export-pre { background: #2d2d2d; color: #f8f8f2; padding: 16px; border-radi
     <div class="modal-box" style="max-width:520px;">
         <h2 data-i18n="cardMoveTitle">↔ 移动 / 复制卡片</h2>
         <p class="muted" id="cardMoveSrcHint"></p>
+        <div class="form-row"><label for="cardMove_placement" data-i18n="cmPlace">放置方式</label><select id="cardMove_placement"><option value="section" data-i18n="cmTop">作为独立卡片</option><option value="parent" data-i18n="cmChild">放到现有卡片下</option></select></div>
         <div class="form-row"><label data-i18n="moveOperation">操作</label><select id="cardMove_operation"><option value="move" data-i18n="opMove">移动</option><option value="copy" data-i18n="opCopy">复制</option></select></div>
         <div class="form-row"><label data-i18n="moveTargetSection">目标大类</label><select id="cardMove_section"></select></div>
+        <div class="form-row hidden" id="cardMove_parentRow"><label for="cardMove_parent" data-i18n="moveTargetCard">目标卡片</label><select id="cardMove_parent"></select></div>
+        <div class="form-row hidden" id="cardMove_childrenRow"><label for="cardMove_children" data-i18n="cmChildren">原有子卡片</label><select id="cardMove_children"><option value="" data-i18n="cmChoose">请选择处理方式</option><option value="all"></option><option value="only"></option></select></div>
         <div class="move-hint" id="cardMoveHint" data-i18n="cardMoveHintMove">💡 卡片会原样转移，类型、子卡片、所有字段都保留。</div>
         <div class="modal-footer">
             <button class="btn btn-ghost" id="btnCardMoveCancel" data-i18n="btnCancel">取消</button>
@@ -1376,7 +1390,7 @@ const I18N = {
         authSwitchMode: '↩ 切换模式', authResetCred: '忘记密码？重置本地凭据',
         topHome: '← 主页', topHomeTitle: '返回主页', topTitle: '⭐️ 收藏夹配置',
         modeBadgeOnline: '☁️ 在线模式', modeBadgeLocal: '💻 本地模式',
-        btnConnect: '📂 连接文件夹', btnReload: '🔄 重载 data.js', btnHistory: '🕐 历史备份',
+        folderDropTitle: '把含有 data.js 的整个文件夹拖到这里', folderDropHelp: '请从文件管理器拖入文件夹，无需点击。连接不会自动保存。', btnReload: '🔄 重载 data.js', btnHistory: '🕐 历史备份',
         btnDataSource: '📡 数据源', btnImport: '📥 导入 JS', btnExport: '👁 预览/导出 JS',
         btnExportCsv: '📤 导出 CSV',
         btnImportCsv: '📥 导入 CSV',
@@ -1691,8 +1705,13 @@ const I18N = {
         stEncKeyReady: '✓ 已加载（session）', stEncKeyNone: '未加载',
         stItemsCount: '{n} 个',
         stApiOk: '✓ API 可用', stApiFail: '✗ API 不可用',
+        folderReading: '正在读取所选文件夹中的 data.js…', folderRechoose: '本次可以使用；下次打开请重新拖入文件夹。',
+        folderDropOne: '请一次只拖入一个文件夹。', folderDropFile: '请拖入含 data.js 的整个文件夹，不是单个文件。',
+        folderDropUnavailable: '浏览器未提供可访问的目录，未更改连接。', folderDropInvalid: '所拖目录的 data.js 解析失败，未更改连接。',
+        folderReadDenied: '没有权限读取所选文件夹。请重新连接，并允许访问。', folderInvalid: '所选 data.js 解析失败，未启用保存。',
+        folderCreateConfirm: '所选文件夹中没有 data.js。确定用当前编辑器的内容在此创建一个新文件吗？', folderChanged: '该目录现在已有 data.js。请重新连接并读取它，再保存。',
         stFolderConn: '✓ 已连接（{name}）', stFolderConnNoName: '已选择',
-        stFolderNotConn: '未连接（点击「连接文件夹」）',
+        stFolderNotConn: '未连接（请拖入文件夹）',
         stLoadedTime: '✓ 已加载（{time}）', stNoDataJs: '✗ 文件夹中未找到 data.js',
         stFetchLoaded: '✓ 通过 fetch 已加载', stSavedTime: '✓ 已保存（{time}）',
         stServerLoaded: '✓ 已从服务端加载', stServerLoadFail: '✗ 服务端加载失败',
@@ -1738,6 +1757,11 @@ const I18N = {
         moveHintUpgrade: '⚠️ 目标类型为 <b>{type}</b>，移动后将自动升级为 <b>expandable</b>。',
         moveHintUpgradeCopy: '⚠️ 目标类型为 <b>{type}</b>，复制后将自动升级为 <b>expandable</b>。',
         moveHintSameParentCopy: '✓ 将在当前母卡片中创建副本，并插入到原子卡片后面。',
+        cmPlace: '放置方式', cmTop: '作为独立卡片', cmChild: '放到现有卡片下', cmChildren: '原有子卡片', cmChoose: '请选择处理方式',
+        cmMoveAll: '子卡一起移过去（按原顺序追加）', cmMoveOnly: '只移动母卡，第一张子卡在原位接替，其余归它',
+        cmCopyAll: '复制整组（母卡和全部子卡）', cmCopyOnly: '只复制母卡，不复制子卡',
+        cmHint: '追加到目标卡片已有子卡的末尾；普通卡片会自动变成可展开卡片。', cmCopyHint: '原处的卡片和子卡均不改变。',
+        cmDescHint: '子卡只显示一个跳转链接，可点击描述会作为普通文字。',
         cardMoveTitle: '↔ 移动 / 复制卡片',
         cardMoveHintMove: '💡 卡片会原样转移，类型、子卡片、所有字段都保留。',
         cardMoveHintCopy: '💡 将深度复制整张卡片及全部子卡片；可见标题保持不变，内部 ID 自动更新。',
@@ -1810,7 +1834,7 @@ const I18N = {
         toastPwdTooShort: '密码至少4位', toastAcctCreated: '账户已创建',
         toastBadLogin: '用户名或密码错误', toastSessExpired: '会话过期，请重新登录',
         toastServerUnavailable: '服务端不可用，请先完成 Cloudflare Pages 部署',
-        toastConnectFolderHint: '请点击「连接文件夹」以启用保存与备份',
+        toastConnectFolderHint: '请把含 data.js 的整个文件夹拖到虚线框内',
         toastConnectedLoaded: '已连接文件夹并加载 data.js',
         toastLoadedFetch: '已通过 fetch 重载', toastLoadFail: '无法加载，请先连接文件夹',
         toastNoPermission: '未获得权限', toastSavedNoChange: '已保存（内容无变化，未创建备份）',
@@ -1866,12 +1890,11 @@ const I18N = {
         confirmDelSection: '确认删除「{label}」？',
         confirmDelSectionCards: '「{label}」中有 {n} 张卡片。\n删除大类时这些卡片将自动转移到「{unc}」（不会丢失）。\n\n确认删除？',
         confirmDelUnclassified: '「{label}」中有 {n} 张卡片。\n这是系统自动管理的"回收容器"，删除将彻底删除其中卡片，无法恢复！\n\n确认删除？',
-        alertNoFSA: '当前浏览器不支持 File System Access API。\n请使用 Chrome / Edge 并通过 http:// 或 https:// 访问此页面。',
         alertSaveFail: '保存失败：{msg}', alertParseFail: '解析 data.js 失败：{msg}',
         alertNoFolderRestore: '请先连接文件夹，否则无法立即写入 data.js。',
         alertRestoreFail: '恢复失败：{msg}', alertReadFail: '读取失败：{msg}',
         alertDeleteFail: '删除失败：{msg}', alertNoPermRW: '未获得读写权限。',
-        alertNeedFolderSave: '请先点击「连接文件夹」。', alertNoPermission: '未获得权限',
+        alertNeedFolderSave: '请先把含 data.js 的文件夹拖到虚线框内。', alertNoPermission: '未获得权限',
         langToggle: '🌐 EN',
         emojiSearchPh: '🔍 搜索分类...',
         emojiNotFound: '未找到匹配的 emoji 分类',
@@ -1911,7 +1934,7 @@ const I18N = {
         authSwitchMode: '↩ Switch Mode', authResetCred: 'Forgot password? Reset local credentials',
         topHome: '← Home', topHomeTitle: 'Back to home', topTitle: '⭐️ Bookmarks Config',
         modeBadgeOnline: '☁️ Online', modeBadgeLocal: '💻 Local',
-        btnConnect: '📂 Connect Folder', btnReload: '🔄 Reload data.js', btnHistory: '🕐 Backups',
+        folderDropTitle: 'Drop the entire folder containing data.js here', folderDropHelp: 'Drag the folder from your file manager. No click needed. Connecting does not save changes.', btnReload: '🔄 Reload data.js', btnHistory: '🕐 Backups',
         btnDataSource: '📡 Source', btnImport: '📥 Import JS', btnExport: '👁 Preview/Export JS',
         btnExportCsv: '📤 Export CSV',
         btnImportCsv: '📥 Import CSV',
@@ -2226,8 +2249,13 @@ const I18N = {
         stEncKeyReady: '✓ Loaded (session)', stEncKeyNone: 'Not loaded',
         stItemsCount: '{n}',
         stApiOk: '✓ API OK', stApiFail: '✗ API unavailable',
+        folderReading: 'Reading data.js from the selected folder…', folderRechoose: 'Available for this session; drop the folder again next time.',
+        folderDropOne: 'Drop one folder at a time.', folderDropFile: 'Drop the entire folder containing data.js, not an individual file.',
+        folderDropUnavailable: 'The browser did not provide an accessible folder. Connection unchanged.', folderDropInvalid: 'Could not parse data.js in the dropped folder. Connection unchanged.',
+        folderReadDenied: 'Cannot read the selected folder. Reconnect and allow access.', folderInvalid: 'The selected data.js could not be parsed. Saving is not enabled.',
+        folderCreateConfirm: 'There is no data.js in the selected folder. Create one here using the current editor contents?', folderChanged: 'A data.js file now exists here. Reconnect and load it before saving.',
         stFolderConn: '✓ Connected ({name})', stFolderConnNoName: 'selected',
-        stFolderNotConn: 'Not connected (click "Connect Folder")',
+        stFolderNotConn: 'Not connected (drop a folder above)',
         stLoadedTime: '✓ Loaded ({time})', stNoDataJs: '✗ data.js not found in folder',
         stFetchLoaded: '✓ Loaded via fetch', stSavedTime: '✓ Saved ({time})',
         stServerLoaded: '✓ Loaded from server', stServerLoadFail: '✗ Server load failed',
@@ -2273,6 +2301,11 @@ const I18N = {
         moveHintUpgrade: '⚠️ Target is <b>{type}</b>; moving will auto-upgrade it to <b>expandable</b>.',
         moveHintUpgradeCopy: '⚠️ Target is <b>{type}</b>; copying will auto-upgrade it to <b>expandable</b>.',
         moveHintSameParentCopy: '✓ A copy will be inserted immediately after the original sub-card.',
+        cmPlace: 'Placement', cmTop: 'As a top-level card', cmChild: 'Under an existing card', cmChildren: 'Existing sub-cards', cmChoose: 'Choose what happens to the sub-cards',
+        cmMoveAll: 'Move the whole group in its original order', cmMoveOnly: 'Move only the parent; the first child takes its place and keeps the others',
+        cmCopyAll: 'Copy the parent and all its children', cmCopyOnly: 'Copy only the parent, without its children',
+        cmHint: 'Appends after the target’s existing children. A regular target becomes expandable.', cmCopyHint: 'The original card and children stay unchanged.',
+        cmDescHint: 'A sub-card shows one link. A clickable description is displayed as plain text.',
         cardMoveTitle: '↔ Move / Copy Card',
         cardMoveHintMove: '💡 The card will be moved as-is; its type, sub-cards and all fields are preserved.',
         cardMoveHintCopy: '💡 Deep-copies the card and all sub-cards; the visible title stays unchanged and the internal ID is regenerated.',
@@ -2345,7 +2378,7 @@ const I18N = {
         toastPwdTooShort: 'Password must be at least 4 characters', toastAcctCreated: 'Account created',
         toastBadLogin: 'Wrong username or password', toastSessExpired: 'Session expired, please login again',
         toastServerUnavailable: 'Server unavailable. Complete Cloudflare Pages deployment first',
-        toastConnectFolderHint: 'Click "Connect Folder" to enable save and backup',
+        toastConnectFolderHint: 'Drop the folder containing data.js into the outlined area',
         toastConnectedLoaded: 'Folder connected and data.js loaded',
         toastLoadedFetch: 'Reloaded via fetch', toastLoadFail: 'Cannot load. Connect a folder first',
         toastNoPermission: 'Permission denied', toastSavedNoChange: 'Saved (no change, no backup)',
@@ -2401,12 +2434,11 @@ const I18N = {
         confirmDelSection: 'Delete "{label}"?',
         confirmDelSectionCards: '"{label}" contains {n} cards.\nThey will be moved to "{unc}".\n\nDelete?',
         confirmDelUnclassified: '"{label}" contains {n} cards.\nThis will PERMANENTLY remove them!\n\nDelete?',
-        alertNoFSA: 'This browser does not support File System Access API.\nUse Chrome / Edge via http:// or https://.',
         alertSaveFail: 'Save failed: {msg}', alertParseFail: 'Failed to parse data.js: {msg}',
         alertNoFolderRestore: 'Connect a folder first.',
         alertRestoreFail: 'Restore failed: {msg}', alertReadFail: 'Read failed: {msg}',
         alertDeleteFail: 'Delete failed: {msg}', alertNoPermRW: 'Read/write permission denied.',
-        alertNeedFolderSave: 'Click "Connect Folder" first.', alertNoPermission: 'Permission denied',
+        alertNeedFolderSave: 'Drop the folder containing data.js into the outlined area first.', alertNoPermission: 'Permission denied',
         langToggle: '🌐 中',
         emojiSearchPh: '🔍 Search category...',
         emojiNotFound: 'No matching emoji category',
@@ -2590,6 +2622,8 @@ const store = { usbDriveData: [], teachingData: [], onlineAIData: [], videoData:
 let currentSection = BUILTIN_SECTIONS[0].key;
 let editingCardIndex = -1, editingSubIndex = -1, editingCardDraft = null;
 let folderHandle = null, dataJsHandle = null;
+const LS_FOLDER_PENDING = 'bm_cfg_folder_pending';
+let localFolderAttempt = 0, folderSessionOnly = false;
 let moveFromIndex = -1;
 let movingCardSourceSection = null, movingCardSourceIndex = -1;
 let promotingSubIndex = -1;
@@ -2693,6 +2727,39 @@ function transferCardBetweenSections(storeObj, sourceSection, sourceIndex, targe
         srcArr.splice(sourceIndex, 1);
     }
     return { ok: true, operation: actualOperation, card };
+}
+
+/* 降级只使用一层子卡；同一大类的另一张卡是有效的移动目标。 */
+function transferCardToParent(data, sourceKey, sourceIndex, targetKey, targetIndex, operation, childrenMode) {
+    const src = data[sourceKey], dst = data[targetKey];
+    const card = Array.isArray(src) && src[sourceIndex], parent = Array.isArray(dst) && dst[targetIndex];
+    if (!card || !parent || card === parent) return { ok: false, reason: 'target' };
+    if (operation !== 'move' && operation !== 'copy') return { ok: false, reason: 'operation' };
+    if ((card.subCards != null && !Array.isArray(card.subCards)) || (parent.subCards != null && !Array.isArray(parent.subCards))) return { ok: false, reason: 'operation' };
+    const { id, type, subCards: children = [], ...fields } = card;
+    const subs = children || [];
+    if (subs.length && childrenMode !== 'all' && childrenMode !== 'only') return { ok: false, reason: 'strategy' };
+    const lowered = deepClone(fields);
+    if (!lowered.desc && lowered.descClickable) lowered.desc = lowered.descClickable;
+    if (!lowered.url && lowered.descUrl) lowered.url = lowered.descUrl;
+    const appended = childrenMode === 'all' ? [lowered].concat(deepClone(subs)) : [lowered];
+    let successor;
+    if (operation === 'move' && childrenMode === 'only' && subs.length) {
+        successor = deepClone(subs[0]);
+        successor.title = successor.title || successor.content || successor.url || id;
+        if (!successor.desc && successor.note) successor.desc = successor.note;
+        delete successor.content; // 紧凑子卡的 content 对应主卡的 title。
+        successor.id = generateUniqueCardId(src, -1);
+        successor.type = subs.length > 1 ? 'expandable' : 'simple';
+        if (subs.length > 1) successor.subCards = subs.slice(1);
+    }
+    parent.subCards = (parent.subCards || []).concat(appended);
+    parent.type = 'expandable';
+    if (operation === 'move') {
+        if (successor) src[sourceIndex] = successor;
+        else src.splice(sourceIndex, 1);
+    }
+    return { ok: true, operation };
 }
 
 /* 在当前大类内深度复制不使用内部 ID 的卡片（目前用于邮箱联系方式）。 */
@@ -3269,7 +3336,7 @@ function selectEmoji(emoji) {
 ================================================================ */
 const IDB_NAME = 'bm_cfg_db', IDB_STORE = 'handles';
 function idbOpen() { return new Promise((res, rej) => { const r = indexedDB.open(IDB_NAME, 1); r.onupgradeneeded = () => r.result.createObjectStore(IDB_STORE); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
-async function idbSet(k, v) { const db = await idbOpen(); return new Promise((res, rej) => { const tx = db.transaction(IDB_STORE, 'readwrite'); tx.objectStore(IDB_STORE).put(v, k); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); }
+async function idbSet(k, v) { const db = await idbOpen(); return new Promise((res, rej) => { const tx = db.transaction(IDB_STORE, 'readwrite'); tx.objectStore(IDB_STORE).put(v, k); tx.oncomplete = () => res(); tx.onabort = tx.onerror = () => rej(tx.error); }); }
 async function idbGet(k) { const db = await idbOpen(); return new Promise((res, rej) => { const tx = db.transaction(IDB_STORE, 'readonly'); const r = tx.objectStore(IDB_STORE).get(k); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
 async function idbDel(k) { const db = await idbOpen(); return new Promise((res, rej) => { const tx = db.transaction(IDB_STORE, 'readwrite'); tx.objectStore(IDB_STORE).delete(k); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); }
 
@@ -3427,8 +3494,8 @@ function refreshMainPageModeTexts() {
 }
 async function enterMain() {
     hide('modePage'); hide('authPage'); show('mainPage');
-    if (currentMode === MODE_ONLINE) { hide('btnConnect'); show('btnChangePwd'); show('btnDataSource'); show('dataSourceBar'); }
-    else { show('btnConnect'); show('btnChangePwd'); hide('btnDataSource'); hide('dataSourceBar'); }
+    if (currentMode === MODE_ONLINE) { hide('folderDropZone'); show('btnChangePwd'); show('btnDataSource'); show('dataSourceBar'); }
+    else { show('folderDropZone'); show('btnChangePwd'); hide('btnDataSource'); hide('dataSourceBar'); }
     // A1-c: 用户管理按钮仅 admin 可见(online 模式 + currentUser.role === 'admin')
     if (currentMode === MODE_ONLINE && currentUser.role === 'admin') show('btnUsers');
     else hide('btnUsers');
@@ -3460,8 +3527,12 @@ async function enterMain() {
         await refreshBackupStatus_online();
         await loadSourceStatus_online();
     } else {
+        const attempt = localFolderAttempt;
         const restored = await tryRestoreFolder();
-        if (!restored) { const fetched = await tryFetchLoadDataJs(); if (!fetched) toast(t('toastConnectFolderHint')); }
+        if (!restored && attempt === localFolderAttempt && !folderHandle && !$('dataStatus').dataset.folderError) {
+            const fetched = await tryFetchLoadDataJs();
+            if (!fetched && attempt === localFolderAttempt) toast(t('toastConnectFolderHint'));
+        }
     }
     autoPromptUnlockIfNeeded();
 }
@@ -3470,9 +3541,10 @@ function updateStatus() {
         $('folderStatus').textContent = onlineAvailable ? t('stApiOk') : t('stApiFail');
         $('folderStatus').className = onlineAvailable ? 'st-ok' : 'st-warn';
     } else {
+        $('folderDropName').textContent = folderHandle ? t('stFolderConn', { name: folderHandle.name || t('stFolderConnNoName') }) : '';
         if (folderHandle) {
             const name = folderHandle.name || t('stFolderConnNoName');
-            $('folderStatus').textContent = t('stFolderConn', { name }); $('folderStatus').className = 'st-ok';
+            $('folderStatus').textContent = t('stFolderConn', { name }) + (folderSessionOnly ? ' ' + t('folderRechoose') : ''); $('folderStatus').className = 'st-ok';
         } else { $('folderStatus').textContent = t('stFolderNotConn'); $('folderStatus').className = 'st-warn'; }
     }
 }
@@ -3612,53 +3684,120 @@ async function logout_online() {
 /* ================================================================
    Local FSA
 ================================================================ */
-function fsaSupported() { return typeof window.showDirectoryPicker === 'function'; }
-async function verifyPermission(h, mode = 'readwrite') {
-    const o = { mode };
-    if ((await h.queryPermission(o)) === 'granted') return true;
-    if ((await h.requestPermission(o)) === 'granted') return true;
+// Reading a folder never needs write access; ask for write only on an explicit write action.
+async function requireLocalPermission(h, mode) {
+    const options = { mode };
+    try {
+        if (h && (await h.queryPermission(options) === 'granted' || await h.requestPermission(options) === 'granted')) return true;
+    } catch (_) { /* The browser may reject instead of returning 'denied'. */ }
+    alert(t(mode === 'read' ? 'folderReadDenied' : 'alertNoPermRW'));
     return false;
 }
-async function pickFolder() {
-    if (!fsaSupported()) { alert(t('alertNoFSA')); return false; }
-    try { const h = await window.showDirectoryPicker({ mode: 'readwrite' }); folderHandle = h; await idbSet('folderHandle', h); await afterFolderConnected(); return true; }
-    catch (e) { if (e.name !== 'AbortError') console.warn(e); return false; }
+function reportFolderProblem(msg) {
+    toast(msg, 6000);
+    if (!folderHandle) { $('folderStatus').textContent = msg; $('folderStatus').className = 'st-warn'; }
+    return false;
+}
+function isLocalFileDrag(e) {
+    return currentMode === MODE_LOCAL && Array.from(e.dataTransfer?.types || []).includes('Files');
+}
+async function dropFolder(e) {
+    if (!isLocalFileDrag(e)) return;
+    e.preventDefault();
+    const items = Array.from(e.dataTransfer.items).filter(item => item.kind === 'file');
+    if (items.length !== 1) return reportFolderProblem(t('folderDropOne'));
+    if (!items[0].getAsFileSystemHandle) return reportFolderProblem(t('folderDropUnavailable'));
+    const attempt = ++localFolderAttempt;
+    let h;
+    // The drag data store is protected after this event: obtain the promise before yielding.
+    try { h = await items[0].getAsFileSystemHandle(); } catch (_) { /* handled below */ }
+    if (attempt !== localFolderAttempt || currentMode !== MODE_LOCAL) return false;
+    if (!h || h.kind !== 'directory') return reportFolderProblem(t(h?.kind === 'file' ? 'folderDropFile' : 'folderDropUnavailable'));
+    return connectChosenFolder(h, attempt);
+}
+async function connectChosenFolder(h, attempt) {
+    if (attempt !== localFolderAttempt || currentMode !== MODE_LOCAL) return false;
+    // Do not restore the old directory on refresh if remembering this selection fails.
+    const selection = Date.now().toString(36) + Math.random().toString(36);
+    const loaded = await afterFolderConnected(h, attempt, true);
+    if (loaded && folderHandle === h && attempt === localFolderAttempt && currentMode === MODE_LOCAL) {
+        safeLS('set', LS_FOLDER_PENDING, selection);
+        // Remembering the directory is optional; a stalled or failed IndexedDB write must not block this session.
+        idbSet('folderHandle', h).then(() => {
+            if (safeLS('get', LS_FOLDER_PENDING) === selection) safeLS('del', LS_FOLDER_PENDING);
+        }).catch(() => {
+            if (folderHandle !== h || attempt !== localFolderAttempt || currentMode !== MODE_LOCAL) return;
+            folderSessionOnly = true; updateStatus();
+        });
+    }
+    return loaded;
 }
 async function tryRestoreFolder() {
-    if (!fsaSupported()) return false;
+    if (currentMode !== MODE_LOCAL || safeLS('get', LS_FOLDER_PENDING)) return false;
+    const attempt = localFolderAttempt;
     try {
         const h = await idbGet('folderHandle'); if (!h) return false;
-        const perm = await h.queryPermission({ mode: 'readwrite' });
-        if (perm === 'granted') { folderHandle = h; await afterFolderConnected(); return true; }
-        else { folderHandle = h; updateStatus(); return false; }
+        if (await h.queryPermission({ mode: 'read' }) !== 'granted') return false;
+        if (attempt !== localFolderAttempt || currentMode !== MODE_LOCAL) return false;
+        return await afterFolderConnected(h, attempt);
     } catch (e) { return false; }
 }
-async function afterFolderConnected() {
-    updateStatus();
-    const loaded = await loadDataJsFromFolder();
+async function afterFolderConnected(h, attempt, fromDrop = false) {
+    const loaded = await loadDataJsFromFolder(h, attempt, fromDrop);
+    if (attempt !== localFolderAttempt || currentMode !== MODE_LOCAL) return false;
     if (loaded) toast(t('toastConnectedLoaded'));
-    await refreshBackupStatus_local();
+    if (folderHandle === h) void refreshBackupStatus_local();
+    return loaded;
 }
-async function loadDataJsFromFolder() {
-    if (!folderHandle) return false;
+async function loadDataJsFromFolder(h = folderHandle, attempt = localFolderAttempt, fromDrop = false) {
+    if (!h) return false;
+    const active = () => attempt === localFolderAttempt && currentMode === MODE_LOCAL;
+    if (!active()) return false;
+    const status = $('dataStatus');
+    // A rejected drop is not a request to abandon the current directory (or create a new one).
+    if (!fromDrop) {
+        folderHandle = null; dataJsHandle = null; folderSessionOnly = false;
+        updateStatus(); status.textContent = t('folderReading'); status.className = 'st-warn';
+        delete status.dataset.folderError; $('bakStatus').textContent = '—';
+    }
+    let key = 'stReadFail', fh;
     try {
-        dataJsHandle = await folderHandle.getFileHandle('data.js');
-        const file = await dataJsHandle.getFile(); const text = await file.text();
-        await parseAndLoad(text);
-        $('dataStatus').textContent = t('stLoadedTime', { time: new Date(file.lastModified).toLocaleString() });
-        $('dataStatus').className = 'st-ok'; return true;
-    } catch (e) { $('dataStatus').textContent = t('stNoDataJs'); $('dataStatus').className = 'st-warn'; return false; }
+        fh = await h.getFileHandle('data.js');
+        const file = await fh.getFile(), text = await file.text();
+        if (!active()) return false;
+        if (await parseAndLoad(text, active, fromDrop)) {
+            if (!active()) return false;
+            folderSessionOnly = false; delete status.dataset.folderError;
+            folderHandle = h; dataJsHandle = fh; updateStatus();
+            status.textContent = t('stLoadedTime', { time: new Date(file.lastModified).toLocaleString() });
+            status.className = 'st-ok'; return true;
+        }
+        key = fromDrop ? 'folderDropInvalid' : 'folderInvalid';
+    } catch (e) {
+        if (!active()) return false;
+        if (!fh && e.name === 'NotFoundError') { key = 'stNoDataJs'; if (!fromDrop) folderHandle = h; }
+        else if (e.name === 'NotAllowedError' || e.name === 'SecurityError') key = 'folderReadDenied';
+    }
+    if (!active()) return false;
+    if (fromDrop) return reportFolderProblem(t(key));
+    updateStatus(); status.textContent = t(key); status.className = 'st-warn'; status.dataset.folderError = '1';
+    return false;
 }
 async function tryFetchLoadDataJs() {
+    const attempt = localFolderAttempt;
     try {
         const r = await fetch('./data.js?_t=' + Date.now()); if (!r.ok) return false;
-        const text = await r.text(); await parseAndLoad(text);
+        const text = await r.text();
+        if (attempt !== localFolderAttempt || currentMode !== MODE_LOCAL || !await parseAndLoad(text, () => attempt === localFolderAttempt && currentMode === MODE_LOCAL)) return false;
+        if (attempt !== localFolderAttempt || currentMode !== MODE_LOCAL) return false;
         $('dataStatus').textContent = t('stFetchLoaded'); $('dataStatus').className = 'st-ok'; return true;
     } catch (e) { return false; }
 }
 async function saveDataJs_local() {
     if (!folderHandle) { alert(t('alertNeedFolderSave')); return; }
-    if (!(await verifyPermission(folderHandle))) { alert(t('alertNoPermRW')); return; }
+    const dir = folderHandle, creating = !dataJsHandle;
+    if (!await requireLocalPermission(dir, 'readwrite')) return;
+    if (creating && !confirm(t('folderCreateConfirm'))) return;
 
     const needPwd = customSectionsMeta.some(c => c.encrypted && !c.locked);
     if (needPwd && !getEncPassword()) { toast(t('toastEncNoSessionPwd')); openUnlockModal(); return; }
@@ -3669,17 +3808,22 @@ async function saveDataJs_local() {
 
     try {
         let backupName = null, bakDir = null, oldText = '';
-        try { const oldHandle = await folderHandle.getFileHandle('data.js'); const oldFile = await oldHandle.getFile(); oldText = await oldFile.text(); } catch (e) {}
+        try {
+            const oldHandle = await dir.getFileHandle('data.js');
+            if (creating) { alert(t('folderChanged')); return; }
+            oldText = await (await oldHandle.getFile()).text();
+        } catch (e) { if (e.name !== 'NotFoundError') throw e; }
+        if (dir !== folderHandle || currentMode !== MODE_LOCAL) return;
         const changed = oldText !== content;
         if (oldText && oldText.trim() && changed) {
             try {
-                bakDir = await folderHandle.getDirectoryHandle('databak', { create: true });
+                bakDir = await dir.getDirectoryHandle('databak', { create: true });
                 backupName = 'data_' + timestamp() + '.js';
                 const bakFh = await bakDir.getFileHandle(backupName, { create: true });
                 const bw = await bakFh.createWritable(); await bw.write(oldText); await bw.close();
             } catch (e) { backupName = null; }
         }
-        const fh = await folderHandle.getFileHandle('data.js', { create: true });
+        const fh = await dir.getFileHandle('data.js', { create: true });
         const w = await fh.createWritable(); await w.write(content); await w.close(); dataJsHandle = fh;
         let cleaned = 0; if (bakDir) { try { cleaned = await pruneOldBackups_local(bakDir); } catch (e) {} }
         const file = await fh.getFile();
@@ -3718,7 +3862,7 @@ function timestamp() {
 async function listBackups_local() {
     if (!folderHandle) return [];
     try {
-        const bakDir = await folderHandle.getDirectoryHandle('databak', { create: true });
+        const bakDir = await folderHandle.getDirectoryHandle('databak');
         const arr = [];
         for await (const entry of bakDir.values()) {
             if (entry.kind === 'file' && /\.js$/i.test(entry.name)) { const f = await entry.getFile(); arr.push({ name: entry.name, size: f.size, modified: f.lastModified, handle: entry }); }
@@ -3751,6 +3895,7 @@ async function handleBackupAction_local(act, bak) {
     if (act === 'restore') {
         if (!folderHandle) { alert(t('alertNoFolderRestore')); return; }
         if (!confirm(t('confirmRestoreLocal', { name: bak.name }))) return;
+        if (!await requireLocalPermission(folderHandle, 'readwrite')) return;
         try { const f = await bak.handle.getFile(); const text = await f.text(); if (!(await parseAndLoad(text))) return; hide('historyModal'); await saveDataJs_local(); }
         catch (e) { alert(t('alertRestoreFail', { msg: e.message })); }
     } else if (act === 'preview') {
@@ -3773,6 +3918,7 @@ async function handleBackupAction_local(act, bak) {
         setTimeout(() => URL.revokeObjectURL(a.href), 500);
     } else if (act === 'del') {
         if (!confirm(t('confirmDelBackup', { name: bak.name }))) return;
+        if (!await requireLocalPermission(folderHandle, 'readwrite')) return;
         try { const bakDir = await folderHandle.getDirectoryHandle('databak'); await bakDir.removeEntry(bak.name); toast(t('toastDeleted')); openHistoryModal_local(); refreshBackupStatus_local(); }
         catch (e) { alert(t('alertDeleteFail', { msg: e.message })); }
     }
@@ -3784,7 +3930,7 @@ async function handleBackupAction_local(act, bak) {
 async function doReload() {
     if (currentMode === MODE_ONLINE) { await loadData_online(); await refreshBackupStatus_online(); await loadSourceStatus_online(); }
     else {
-        if (folderHandle) { if (!(await verifyPermission(folderHandle))) { alert(t('alertNoPermission')); return; } await loadDataJsFromFolder(); await refreshBackupStatus_local(); }
+        if (folderHandle) { if (!await requireLocalPermission(folderHandle, 'read')) return; await loadDataJsFromFolder(); await refreshBackupStatus_local(); }
         else { const ok = await tryFetchLoadDataJs(); if (ok) toast(t('toastLoadedFetch')); else toast(t('toastLoadFail')); }
     }
     autoPromptUnlockIfNeeded();
@@ -3792,6 +3938,7 @@ async function doReload() {
 async function doSave() { if (currentMode === MODE_ONLINE) await saveDataJs_online(); else await saveDataJs_local(); }
 async function doHistory() { if (currentMode === MODE_ONLINE) await openHistoryModal_online(); else await openHistoryModal_local(); }
 async function doLogout() {
+    if (currentMode === MODE_LOCAL) ++localFolderAttempt; // discard pending directory reads when leaving the session
     clearEncPassword();
     // A1-c: 清空 currentUser 防 stale
     currentUser = { username: null, uid: null, role: null, publicSlug: null, publicEnabled: false, inboxPolicy: 'open' };
@@ -3803,6 +3950,7 @@ async function doLogout() {
     else { safeLS('del', LS_SESS); boot(); }
 }
 function doSwitchMode() {
+    if (currentMode === MODE_LOCAL) ++localFolderAttempt; // discard pending directory reads when leaving the session
     clearEncPassword();
     if (currentMode === MODE_ONLINE) { api('/api/logout', { method: 'POST' }).catch(()=>{}); }
     else { safeLS('del', LS_SESS); }
@@ -3847,12 +3995,17 @@ function extractComments(text) {
    parseAndLoad（async）
    ★ 末尾新增：合并 localStorage 中来自 index 页面的注释编辑
 ================================================================ */
-async function parseAndLoad(text) {
+async function parseAndLoad(text, active = null, preserveOnError = false) {
+    let rollback;
     try {
         // ★ 仅保留 header 注释；按节注释已废弃
         const c = extractComments(text);
-        if (c.header) preservedComments.header = c.header;
-        else if (preservedComments.header == null) preservedComments.header = DEFAULT_COMMENTS.header;
+        const applyHeader = () => {
+            if (c.header) preservedComments.header = c.header;
+            else if (preservedComments.header == null) preservedComments.header = DEFAULT_COMMENTS.header;
+        };
+        if (!active) applyHeader();
+        let sections;
 
         // ★ 检测新旧格式
         const hasNewFormat = /\bvar\s+sections\s*=/.test(text);
@@ -3861,7 +4014,7 @@ async function parseAndLoad(text) {
             // 新格式：var sections = [...]
             const wrapper = new Function('var sections;' + text + '; return sections;');
             const rawSections = wrapper() || [];
-            await parseSectionsArray(rawSections);
+            sections = rawSections;
         } else {
             // 老格式：var usbDriveData / teachingData / ... → 迁移为 sections 数组
             const wrapper = new Function(
@@ -3886,9 +4039,32 @@ async function parseAndLoad(text) {
                     s.push({ builtin:false, key:c.key, kind:'card', defaultLabel:c.label||c.key, label:c.label||c.key, visible:true, dynamic:!!c.dynamic, encrypted:!!c.encrypted, enc:c.enc||null, cards:c.cards||[], anchor: oa });
                 });
             }
-            await parseSectionsArray(s);
+            sections = s;
         }
 
+        if (!active) {
+            // Server loads and imports retain the existing in-place behavior.
+            Object.keys(store).forEach(k => { if (!isBuiltinKey(k)) delete store[k]; });
+            customSectionsMeta = []; builtinSectionMeta = {};
+            await parseSectionsArray(sections, store, customSectionsMeta, builtinSectionMeta);
+        } else {
+            const next = { store: Object.create(null), customSectionsMeta: [], builtinSectionMeta: {} };
+            await parseSectionsArray(sections, next.store, next.customSectionsMeta, next.builtinSectionMeta);
+            if (!active()) return false;
+            if (preserveOnError) {
+                const cards = { ...store }, custom = customSectionsMeta, builtin = builtinSectionMeta;
+                const section = currentSection, header = preservedComments.header, dirty = configDirty;
+                rollback = () => {
+                    Object.keys(store).forEach(k => delete store[k]); Object.assign(store, cards);
+                    customSectionsMeta = custom; builtinSectionMeta = builtin; currentSection = section;
+                    preservedComments.header = header; configDirty = dirty;
+                    renderSectionTabs(); renderCurrentSection(); updateEncKeyStatus(); refreshPendingBanner();
+                };
+            }
+            Object.keys(store).forEach(k => delete store[k]); Object.assign(store, next.store);
+            customSectionsMeta = next.customSectionsMeta; builtinSectionMeta = next.builtinSectionMeta;
+            applyHeader();
+        }
         if (!getSections().find(s => s.key === currentSection)) currentSection = BUILTIN_SECTIONS[0].key;
 
         const mergedN = mergeCommentOverrides();
@@ -3898,16 +4074,16 @@ async function parseAndLoad(text) {
         renderSectionTabs(); renderCurrentSection(); updateEncKeyStatus();
         return true;
     } catch (e) {
-        console.error(e); alert(t('alertParseFail', { msg: e.message })); return false;
+        if (active && !active()) return false;
+        if (rollback) rollback();
+        if (!preserveOnError) { console.error(e); alert(t('alertParseFail', { msg: e.message })); }
+        return false;
     }
 }
 
 // ★ 解析 sections 数组 → store + customSectionsMeta（异步：需解密加密分类）
-async function parseSectionsArray(rawSections) {
+async function parseSectionsArray(rawSections, store, customSectionsMeta, builtinSectionMeta) {
     BUILTIN_SECTIONS.forEach(s => { store[s.key] = []; });
-    Object.keys(store).forEach(k => { if (!isBuiltinKey(k)) delete store[k]; });
-    customSectionsMeta = [];
-    builtinSectionMeta = {}; // ★ 重置内置大类覆盖
 
     for (const sec of rawSections) {
         if (!sec || !sec.key) continue;
@@ -4384,6 +4560,7 @@ function openMoveCardModal(sectionKey, cardIdx) {
     const cardName = card.title || card.id || card.content || t('noTitle');
     $('cardMoveSrcHint').innerHTML = t('cardMoveSrcHint', { card: escapeHtml(cardName), src: escapeHtml(srcLabel) });
     const hasMoveTarget = getSections().some(s => s.kind === 'card' && s.key !== sectionKey && !s.locked);
+    $('cardMove_placement').value = 'section';
     $('cardMove_operation').value = hasMoveTarget ? 'move' : 'copy';
     syncCardMoveOperation();
     show('cardMoveModal');
@@ -4391,6 +4568,7 @@ function openMoveCardModal(sectionKey, cardIdx) {
 function renderCardMoveSectionOptions() {
     const operation = $('cardMove_operation').value === 'copy' ? 'copy' : 'move';
     const sel = $('cardMove_section');
+    const nested = $('cardMove_placement').value === 'parent';
     const oldValue = sel.value;
     sel.innerHTML = '';
     getSections().filter(s => s.kind === 'card' && !s.locked).forEach(s => {
@@ -4401,27 +4579,55 @@ function renderCardMoveSectionOptions() {
         opt.textContent = lbl;
         sel.appendChild(opt);
     });
-    let preferred = operation === 'copy' ? movingCardSourceSection : oldValue;
-    if (operation === 'move' && preferred === movingCardSourceSection) preferred = '';
+    let preferred = operation === 'copy' || nested ? movingCardSourceSection : oldValue;
+    if (!nested && operation === 'move' && preferred === movingCardSourceSection) preferred = '';
     if (preferred && Array.from(sel.options).some(opt => opt.value === preferred)) sel.value = preferred;
     else if (sel.options.length) {
         const firstOther = Array.from(sel.options).findIndex(opt => opt.value !== movingCardSourceSection);
         sel.selectedIndex = firstOther >= 0 ? firstOther : 0;
     }
     $('btnCardMoveConfirm').disabled = !sel.options.length;
-    sel.onchange = syncCardMoveTargetOperation;
+    sel.onchange = () => { renderCardMoveParents(); syncCardMoveTargetOperation(); };
+}
+function renderCardMoveParents() {
+    if ($('cardMove_placement').value !== 'parent') return;
+    const key = $('cardMove_section').value, target = $('cardMove_parent');
+    target.replaceChildren(new Option(t('toastNeedTarget'), ''));
+    (store[key] || []).forEach((card, i) => {
+        if (!card || (key === movingCardSourceSection && i === movingCardSourceIndex)) return;
+        target.add(new Option(card.title || card.id || t('noTitle'), String(i)));
+    });
+    target.options[0].disabled = true;
+    if (target.length === 1) target.options[0].textContent = t('moveTgtNone');
+    target.selectedIndex = 0;
 }
 function syncCardMoveTargetOperation() {
+    const nested = $('cardMove_placement').value === 'parent';
+    const source = (store[movingCardSourceSection] || [])[movingCardSourceIndex];
+    const hasChildren = nested && !!(source && source.subCards && source.subCards.length);
+    $('cardMove_parentRow').classList.toggle('hidden', !nested);
+    $('cardMove_childrenRow').classList.toggle('hidden', !hasChildren);
     const operation = normalizeTransferOperation(
         $('cardMove_operation').value === 'copy' ? 'copy' : 'move',
-        $('cardMove_section').value === movingCardSourceSection
+        !nested && $('cardMove_section').value === movingCardSourceSection
     );
     $('cardMove_operation').value = operation;
     $('btnCardMoveConfirm').textContent = t(operation === 'copy' ? 'copyConfirm' : 'moveConfirm');
+    const mode = $('cardMove_children');
+    if (nested) {
+        mode.options[1].textContent = t(operation === 'copy' ? 'cmCopyAll' : 'cmMoveAll');
+        mode.options[2].textContent = t(operation === 'copy' ? 'cmCopyOnly' : 'cmMoveOnly');
+        $('cardMoveHint').textContent = [t('cmHint'), operation === 'copy' && t('cmCopyHint'), source && (source.descClickable || source.descUrl) && t('cmDescHint')].filter(Boolean).join(' ');
+        $('btnCardMoveConfirm').disabled = $('cardMove_parent').value === '' || (hasChildren && !mode.value);
+        return;
+    }
+    $('btnCardMoveConfirm').disabled = !$('cardMove_section').value;
     $('cardMoveHint').innerHTML = t(operation === 'copy' ? 'cardMoveHintCopy' : 'cardMoveHintMove');
 }
 function syncCardMoveOperation() {
+    $('cardMove_children').value = '';
     renderCardMoveSectionOptions();
+    renderCardMoveParents();
     syncCardMoveTargetOperation();
 }
 function confirmMoveCard() {
@@ -4434,13 +4640,28 @@ function confirmMoveCard() {
     if (!targetSection) { toast(t('toastNeedTargetSec')); return; }
     if (isLockedKey(targetSection)) { toast(t('toastLockedSkippedInMove')); return; }
 
-    const result = transferCardBetweenSections(store, movingCardSourceSection, movingCardSourceIndex, targetSection, operation);
-    if (!result.ok) { toast(t(result.reason === 'source' ? 'toastCardNotExist' : 'toastInvalidMoveOperation')); return; }
+    if (isLockedKey(movingCardSourceSection)) { toast(t('toastEncCantEditLocked')); return; }
+    const nested = $('cardMove_placement').value === 'parent';
+    let result, parentName;
+    if (nested) {
+        const value = $('cardMove_parent').value, targetIndex = Number(value);
+        const parent = (store[targetSection] || [])[targetIndex];
+        if (!getSections().some(s => s.key === targetSection && s.kind === 'card') || value === '' || !Number.isInteger(targetIndex) || !parent) { toast(t('toastNeedTarget')); return; }
+        parentName = parent.title || parent.id || t('noTitle');
+        result = transferCardToParent(store, movingCardSourceSection, movingCardSourceIndex, targetSection, targetIndex, operation, $('cardMove_children').value);
+    } else {
+        result = transferCardBetweenSections(store, movingCardSourceSection, movingCardSourceIndex, targetSection, operation);
+    }
+    if (!result.ok) {
+        const reasons = { source: 'toastCardNotExist', target: 'toastNeedTarget', strategy: 'cmChoose' };
+        toast(t(reasons[result.reason] || 'toastInvalidMoveOperation')); return;
+    }
 
     hide('cardMoveModal');
     renderCurrentSection();
     const tgtLabel = (getSections().find(s => s.key === targetSection) || {}).label || targetSection;
-    if (result.operation === 'copy') toast(t('toastCopiedToUnsaved', { tgt: tgtLabel, id: result.card.id }));
+    if (nested) toast(t(operation === 'copy' ? 'toastCopiedSubToUnsaved' : 'toastMovedSubToUnsaved', { sec: tgtLabel, card: parentName }));
+    else if (result.operation === 'copy') toast(t('toastCopiedToUnsaved', { tgt: tgtLabel, id: result.card.id }));
     else toast(t('toastMovedToUnsaved', { tgt: tgtLabel }));
     markConfigDirty();
     movingCardSourceSection = null; movingCardSourceIndex = -1;
@@ -8097,7 +8318,15 @@ window.addEventListener('DOMContentLoaded', () => {
     $('btnMigrateDryRun').onclick = runMigrateDryRun;
     $('btnMigrateRun').onclick = runMigrateReal;
 
-    $('btnConnect').onclick = pickFolder;
+    const dropZone = $('folderDropZone');
+    const highlightFolder = e => {
+        if (!isLocalFileDrag(e)) return;
+        e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; dropZone.classList.add('is-over');
+    };
+    dropZone.addEventListener('dragenter', highlightFolder);
+    dropZone.addEventListener('dragover', highlightFolder);
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('is-over'));
+    dropZone.addEventListener('drop', e => { dropZone.classList.remove('is-over'); void dropFolder(e); });
     $('btnReload').onclick = doReload;
     $('btnSave').onclick = doSave;
     $('btnHistory').onclick = doHistory;
@@ -8183,7 +8412,12 @@ window.addEventListener('DOMContentLoaded', () => {
     $('move_operation').onchange = syncSubMoveOperation;
     $('btnCardMoveCancel').onclick = () => hide('cardMoveModal');
     $('btnCardMoveConfirm').onclick = confirmMoveCard;
-    $('cardMove_operation').onchange = syncCardMoveOperation;
+    $('cardMove_placement').onchange = syncCardMoveOperation;
+    $('cardMove_parent').onchange = $('cardMove_children').onchange = syncCardMoveTargetOperation;
+    $('cardMove_operation').onchange = () => {
+        if ($('cardMove_placement').value === 'section') syncCardMoveOperation();
+        else { $('cardMove_children').value = ''; syncCardMoveTargetOperation(); }
+    };
 
     $('btnPromoteCancel').onclick = () => hide('promoteSubModal');
     $('btnPromoteConfirm').onclick = confirmPromoteSub;

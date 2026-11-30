@@ -127,7 +127,7 @@ python3 -c "import secrets; print(secrets.token_urlsafe(48))"
 2. 用 **Chrome / Edge** 打开 `index.html`（建议用任意本地服务器，如 `python -m http.server`，不要用 `file://`）
 3. 访问 `config.html`，选择「💻 本地模式」
 4. 首次使用时设置用户名密码（哈希后仅存于当前浏览器）
-5. 点击「📂 连接文件夹」并选中仓库所在目录，即可直接编辑本地 `data.js`
+5. 从文件管理器把含有`data.js`的整个文件夹拖到虚线框内。连接只读取文件，编辑后点击**保存**才会写入。
 
 ### 方式三：纯静态只读
 

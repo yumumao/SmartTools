@@ -126,7 +126,7 @@ Once the environment variables and KV binding are ready, go to **Deployments →
 2. Open `index.html` using **Chrome / Edge** (preferably through a local server such as `python -m http.server`; do **not** use `file://`).
 3. Visit `config.html` and choose **"💻 Local Mode"**.
 4. Set a username and password on first use (hashed and stored only in the current browser).
-5. Click **"📂 Connect Folder"** and select the repo directory — you can now edit the local `data.js` directly.
+5. Drag the entire folder containing `data.js` from your file manager into the dashed area. Connecting only reads the file; use **Save** to write your changes.
 
 ### Option 3: Pure Static, Read-Only
 
