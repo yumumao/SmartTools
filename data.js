@@ -48,9 +48,9 @@
 
 /* __META_START__ */
 window.APP_DATA_META = {
-    version:   '2026-09-27-004',
-    updatedAt: '2026-09-27T19:52:44.343Z',
-    source:    'github'
+    version:   '2026-12-05-002',
+    updatedAt: '2026-12-05T18:24:32.484Z',
+    source:    'kv'
 };
 /* __META_END__ */
 
@@ -69,18 +69,25 @@ var sections = [
                 id: 'lty-xinhua',
                 title: 'lty在线U盘(新华)',
                 url: 'https://www.jianguoyun.com/p/DTPAg6sQptHYCBjA6_YFIAA',
-                type: 'desc-clickable',
-                descClickable: 'to2.top/lty',
-                descUrl: 'http://mrr.cc/lty'
-            },
-            {
-                id: 'lty-longan',
-                icon: '👩🏻‍⚖️',
-                title: 'lty在线U盘(隆安)',
-                url: 'https://www.jianguoyun.com/p/DQ0EyaEQptHYCBj9ivkFIAA',
-                type: 'desc-clickable',
-                descClickable: 'to2.top/la',
-                descUrl: 'http://mrr.cc/la'
+                type: 'expandable',
+                descClickable: 'to2.top/xh',
+                descUrl: 'http://mrr.cc/xh',
+                subCards: [
+                    {
+                        icon: '👩‍🎓',
+                        title: 'lty在线U盘(论文)',
+                        desc: 'to2.top/lw',
+                        url: 'https://www.jianguoyun.com/p/Db53hT4QptHYCBifoK4GIAA'
+                    },
+                    {
+                        icon: '👩🏻‍⚖️',
+                        title: 'lty在线U盘(隆安)',
+                        url: 'https://www.jianguoyun.com/p/DQ0EyaEQptHYCBj9ivkFIAA',
+                        descClickable: 'to2.top/la',
+                        descUrl: 'http://mrr.cc/la',
+                        desc: 'to2.top/la'
+                    }
+                ]
             },
             {
                 icon: '💾',
@@ -112,8 +119,8 @@ var sections = [
                 ]
             },
             {
+                iconImg: 'https://s2.loli.net/2025/12/05/Vpak4IGSEnACDrJ.png',
                 id: 'oplist',
-                iconImg: 'https://o.n29.net/p/00%E5%AE%B6%E5%BA%AD%E4%BA%91%E7%A1%AC%E7%9B%9800/%E5%AD%98%E5%82%A8/A1/Share/pubphoto/catcloud.png?sign=vwyhzmBGhTCy_XAWy9wsDkPnuzk0JIZ3ddGOcQFGCPU=:0',
                 title: 'Oplist云硬盘',
                 url: 'https://o.n29.net/',
                 type: 'expandable',
@@ -121,7 +128,7 @@ var sections = [
                 descUrl: 'https://n29.net/',
                 subCards: [
                     {
-                        iconImg: 'https://o.n29.net/p/00%E5%AE%B6%E5%BA%AD%E4%BA%91%E7%A1%AC%E7%9B%9800/%E5%AD%98%E5%82%A8/A1/Share/pubphoto/1f408_1.png?sign=lrzrBwcoutlJ87ypmRrNxvKTcZHUKoWiOqb1432x4to=:0',
+                        iconImg: 'https://s2.loli.net/2025/12/05/PvpkEh6MwlaB5Rf.png',
                         title: '云硬盘',
                         desc: 'w.n29.net',
                         url: 'https://992929.xyz/'
@@ -130,7 +137,8 @@ var sections = [
                         icon: '💽',
                         title: '备用地址',
                         desc: 'n29.net/29',
-                        url: 'http://92999.top:2999/'
+                        url: 'http://92999.top:2999/',
+                        hidden: true
                     },
                     {
                         icon: '🌳',
@@ -333,10 +341,18 @@ var sections = [
                 desc: '扫描图片管理',
                 subCards: [
                     {
+                        icon: '🧰',
+                        title: '本机服务入口',
+                        desc: '仅本机',
+                        url: 'http://127.0.0.1:8789/',
+                        hidden: true
+                    },
+                    {
                         icon: '👀',
                         title: '本机统一搜索',
-                        desc: '仅本机可用',
-                        url: 'http://127.0.0.1:8790/'
+                        desc: '仅本机',
+                        url: 'http://127.0.0.1:8790/',
+                        hidden: true
                     },
                     {
                         icon: '📇',
@@ -347,7 +363,7 @@ var sections = [
                 ]
             },
             {
-                icon: '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" role="img" aria-label="解迹 SolvNote" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#f97316"/><path d="M112 132h112q32 0 32 30q0-30 32-30h112v238H292q-36 0-36 30q0-30-36-30H112Z" fill="#fff7ed"/><path d="M256 171v163" stroke="#fdba74" stroke-width="12" stroke-linecap="round"/><path d="M148 190h66m-66 42h66m-66 42h43" stroke="#c2410c" stroke-width="14" stroke-linecap="round"/><path d="m294 264 25 25 47-64" fill="none" stroke="#c2410c" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/><path d="m353 85 8 23 23 8-23 8-8 23-8-23-23-8 23-8Z" fill="white"/></svg>',
+                icon: '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" role="img" aria-label="解迹 SolvNote" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#38bdf8"/><g transform="translate(256 256) scale(1.28) translate(-256 -256)"><path d="M112 132h112q32 0 32 30q0-30 32-30h112v238H292q-36 0-36 30q0-30-36-30H112Z" fill="#eff6ff"/><path d="M256 171v163" stroke="#fdba74" stroke-width="12" stroke-linecap="round"/><path d="M148 190h66m-66 42h66m-66 42h43" stroke="#0369a1" stroke-width="14" stroke-linecap="round"/><path d="m294 264 25 25 47-64" fill="none" stroke="#c2410c" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/></g><path d="m353 85 8 23 23 8-23 8-8 23-8-23-23-8 23-8Z" transform="translate(51 -62)" fill="white"/></svg>',
                 id: 'card_muk7i7r1_p6p2',
                 title: '解迹·SolvNote',
                 url: 'https://solvnote.n29.net/',
@@ -478,12 +494,12 @@ var sections = [
                 desc: 'Cloudflare'
             },
             {
-                id: 'zeabur',
-                icon: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><line x1="84" y1="45" x2="22" y2="83" stroke="#FFFFFF" stroke-width="16" stroke-linecap="butt"/><polygon points="18,26 94,26 88,50 12,50" fill="#000000" stroke="#FFFFFF" stroke-width="4"/><polygon points="18,78 94,78 88,102 12,102" fill="#000000" stroke="#FFFFFF" stroke-width="4"/><polygon points="18,26 74,26 68,50 12,50" fill="#6B3FA0"/><polygon points="74,26 94,26 88,50 68,50" fill="#333333"/><line x1="84" y1="45" x2="22" y2="83" stroke="#333333" stroke-width="12" stroke-linecap="butt"/><polygon points="38,78 94,78 88,102 32,102" fill="#E8632B"/><polygon points="18,78 38,78 32,102 12,102" fill="#333333"/></svg>',
-                title: 'Zeabur',
-                desc: 'zeabur',
-                url: 'https://zeabur.com/',
-                type: 'simple'
+                icon: '🚄',
+                id: 'Railway',
+                title: 'Railway',
+                url: 'https://railway.com/',
+                type: 'simple',
+                desc: 'railway'
             },
             {
                 id: 'upstash',
@@ -500,6 +516,30 @@ var sections = [
                 url: 'https://addr.toofyer.ccwu.cc',
                 type: 'simple',
                 desc: '地址生成器'
+            },
+            {
+                icon: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#11192a"/><g fill="none" stroke-width="49" stroke-linecap="round"><path stroke="#fff" d="M408 259A172 172 0 1 1 224 94"/><path stroke="#1fdd7a" d="M297 52A182 182 0 0 1 442 186M296 146A96 96 0 0 1 346 187"/></g><path fill="#1fdd7a" d="M180 208h68a59 73 0 0 1 0 146h-68zM218 242v79h23a27 39.5 0 0 0 0-79z"/></svg>',
+                id: 'card_mwjg22og_fc32',
+                title: 'DNSHE',
+                url: 'https://www.dnshe.com',
+                type: 'simple',
+                desc: '免费域名'
+            },
+            {
+                icon: '🏕️',
+                id: 'card_mwjvunsy_837j',
+                title: '江山时序',
+                url: 'https://deanchen.me/jiangshan-map/',
+                type: 'simple',
+                desc: '中国历史地图'
+            },
+            {
+                icon: '⌚',
+                id: 'card_mxaqnddj_cgu1',
+                title: '电波钟校时',
+                url: 'https://timestation.fyer.us.ci/',
+                type: 'simple',
+                desc: '可给电波钟表对时，模拟六局电波'
             }
         ]
     },
@@ -513,18 +553,19 @@ var sections = [
         visible: true,
         cards: [
             {
-                id: 'lunatv',
                 icon: '🌗',
+                id: 'lunatv',
                 title: 'LunaTV-Zb',
-                desc: '综合影视平台',
                 url: 'https://m.f66.fun/',
                 type: 'expandable',
+                desc: '综合影视平台',
                 subCards: [
                     {
                         icon: '🧝🏽‍',
                         title: 'KatTV-V',
                         desc: 'k.f66.fun',
-                        url: 'https://k.f66.fun/'
+                        url: 'https://k.f66.fun/',
+                        hidden: true
                     },
                     {
                         icon: '🌜️',
@@ -547,36 +588,16 @@ var sections = [
                 ]
             },
             {
-                id: 'yingshiselin',
-                icon: '🌲',
-                title: '影视森林',
-                desc: '资源导航',
-                url: 'https://www.tvtv1.cc/',
-                type: 'expandable',
-                subCards: [
-                    {
-                        icon: '🔗',
-                        content: '网址发布页',
-                        url: 'https://www.tvtv.cc/'
-                    },
-                    {
-                        icon: '🔗',
-                        content: 'www.tvtv2.cc',
-                        url: 'https://www.tvtv2.cc/'
-                    }
-                ]
-            },
-            {
                 icon: '🎥',
                 id: 'guanying',
-                title: '七味观影',
+                title: '七五网',
                 url: 'https://www.gmp4.com/',
                 type: 'expandable',
                 desc: '影视大全',
                 subCards: [
                     {
                         icon: '🎬',
-                        content: '七味网址发布',
+                        content: '七五网址发布',
                         url: 'https://www.qn63.com'
                     },
                     {
@@ -656,22 +677,6 @@ var sections = [
                 desc: '经典影视下载'
             },
             {
-                icon: '📺',
-                id: 'moovie',
-                title: '雪落影视',
-                url: 'https://v.xl01.eu.cc/',
-                type: 'simple',
-                desc: '资源丰富'
-            },
-            {
-                id: '7080wang',
-                icon: '📹',
-                title: '7080网',
-                desc: '怀旧影视资源',
-                url: 'https://7080.wang/',
-                type: 'simple'
-            },
-            {
                 icon: '🐻',
                 id: 'cilixiong',
                 title: '磁力熊',
@@ -695,7 +700,7 @@ var sections = [
                 icon: '🍚',
                 id: 'fantaiying',
                 title: '饭太硬(导航)',
-                url: 'https://www.饭太硬.com/',
+                url: 'https://tvboxconf.clbug.com/',
                 type: 'desc-clickable',
                 descClickable: '备用网址',
                 descUrl: 'https://tvboxconf.clbug.com/',
@@ -734,18 +739,18 @@ var sections = [
                 mailto: 'http://abab.cc.cc'
             },
             {
-                icon: '📭',
-                title: '邮箱4',
+                icon: '🛠️',
+                title: 'SmartTools',
                 address: 'n(AT)n29.net',
-                url: 'https://o.n29.net',
-                mailto: 'https://o.n29.net'
+                url: 'https://mrr.cc/t',
+                mailto: 'https://mrr.cc/t'
             },
             {
-                icon: '🌐',
-                title: '邮箱5',
-                address: 'm(AT)mrr.cc',
-                url: 'https://mrr.cc',
-                mailto: 'https://mrr.cc'
+                icon: '🌥️',
+                title: 'ZoneDesk View',
+                address: 'ZoneDesk View',
+                url: 'https://zdv.fyer.us.ci/',
+                mailto: 'https://zdv.fyer.us.ci/'
             }
         ]
     },
@@ -762,7 +767,7 @@ var sections = [
                 icon: '🐙',
                 title: 'GitHub',
                 desc: 'Repositories@GitHub.com',
-                url: 'https://github.com/yumumao',
+                url: 'https://github.com/yumumao?tab=repositories',
                 descUrl: 'https://github.com/yumumao?tab=repositories'
             }
         ]
@@ -782,9 +787,9 @@ var sections = [
             v: 1,
             alg: 'AES-GCM-256/PBKDF2-SHA256',
             iter: 300000,
-            salt: '8J7bnGtGtDH10+VtMR9TJg==',
-            iv: 'GJnKHTy5VY8VVPor',
-            data: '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'
+            salt: 'ywkMjhx3MTCm1icGTlhTKA==',
+            iv: 'yrtzFBtcmw4vJxh2',
+            data: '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'
         },
         cards: []
     }
