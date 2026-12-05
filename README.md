@@ -126,7 +126,9 @@ Once the environment variables and KV binding are ready, go to **Deployments →
 2. Open `index.html` using **Chrome / Edge** (preferably through a local server such as `python -m http.server`; do **not** use `file://`).
 3. Visit `config.html` and choose **"💻 Local Mode"**.
 4. Set a username and password on first use (hashed and stored only in the current browser).
-5. Drag the entire folder containing `data.js` from your file manager into the dashed area. Connecting only reads the file; use **Save** to write your changes.
+5. Drag either `data.js` itself or its containing folder from your file manager into the dashed area. Connecting only reads the file; use **Save** to write changes. Single-file mode downloads the previous file before saving changes; folder mode keeps its history in `databak`.
+
+Use `/about.html` or `/tools/example.html` for files within the site. Online, these resolve from the domain root. When opening HTML directly from disk, they resolve from the folder containing the SmartTools page, so the same links work in both modes.
 
 ### Option 3: Pure Static, Read-Only
 

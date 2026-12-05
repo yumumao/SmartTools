@@ -378,8 +378,8 @@ pre.export-pre { background: #2d2d2d; color: #f8f8f2; padding: 16px; border-radi
         </div>
     </div>
     <section id="folderDropZone" class="folder-drop-zone hidden" aria-labelledby="folderDropTitle" aria-describedby="folderDropHelp">
-        <strong id="folderDropTitle" data-i18n="folderDropTitle">把含有 data.js 的整个文件夹拖到这里</strong>
-        <span id="folderDropHelp" data-i18n="folderDropHelp">请从文件管理器拖入文件夹，无需点击。连接不会自动保存。</span>
+        <strong id="folderDropTitle" data-i18n="folderDropTitle">拖入data.js文件，或含它的整个文件夹</strong>
+        <span id="folderDropHelp" data-i18n="folderDropHelp">请从文件管理器拖入，无需点击。连接只读取，修改后请点保存。</span>
         <span id="folderDropName" aria-live="polite"></span>
     </section>
     <div class="status-bar">
@@ -1390,7 +1390,7 @@ const I18N = {
         authSwitchMode: '↩ 切换模式', authResetCred: '忘记密码？重置本地凭据',
         topHome: '← 主页', topHomeTitle: '返回主页', topTitle: '⭐️ 收藏夹配置',
         modeBadgeOnline: '☁️ 在线模式', modeBadgeLocal: '💻 本地模式',
-        folderDropTitle: '把含有 data.js 的整个文件夹拖到这里', folderDropHelp: '请从文件管理器拖入文件夹，无需点击。连接不会自动保存。', btnReload: '🔄 重载 data.js', btnHistory: '🕐 历史备份',
+        folderDropTitle: '拖入data.js文件，或含它的整个文件夹', folderDropHelp: '请从文件管理器拖入，无需点击。连接只读取，修改后请点保存。', btnReload: '🔄 重载 data.js', btnHistory: '🕐 历史备份',
         btnDataSource: '📡 数据源', btnImport: '📥 导入 JS', btnExport: '👁 预览/导出 JS',
         btnExportCsv: '📤 导出 CSV',
         btnImportCsv: '📥 导入 CSV',
@@ -1699,19 +1699,23 @@ const I18N = {
         toastArchiveDownloadFail: '归档下载失败:{e}',
         toastArchiveDeleted: '归档已删除:{k}',
         toastArchiveDeleteFail: '归档删除失败:{e}',
-        stSourceServer: '服务端：', stSourceFolder: '文件夹：', stNotConnected: '未连接',
+        stSourceServer: '服务端：', stSourceFolder: '本地文件：', stNotConnected: '未连接',
         stDataJs: 'data.js：', stNotLoaded: '未加载', stDataSource: '首页数据源：',
         stBackups: '备份：', stEncKey: '🔐 密钥：',
         stEncKeyReady: '✓ 已加载（session）', stEncKeyNone: '未加载',
         stItemsCount: '{n} 个',
         stApiOk: '✓ API 可用', stApiFail: '✗ API 不可用',
-        folderReading: '正在读取所选文件夹中的 data.js…', folderRechoose: '本次可以使用；下次打开请重新拖入文件夹。',
-        folderDropOne: '请一次只拖入一个文件夹。', folderDropFile: '请拖入含 data.js 的整个文件夹，不是单个文件。',
-        folderDropUnavailable: '浏览器未提供可访问的目录，未更改连接。', folderDropInvalid: '所拖目录的 data.js 解析失败，未更改连接。',
-        folderReadDenied: '没有权限读取所选文件夹。请重新连接，并允许访问。', folderInvalid: '所选 data.js 解析失败，未启用保存。',
+        folderReading: '正在读取data.js…', folderRechoose: '本次可以使用；下次打开请重新拖入文件或文件夹。',
+        folderDropOne: '请一次只拖入一个文件夹或一个data.js文件。', folderDropFile: '只支持data.js文件，或含它的整个文件夹。',
+        folderDropUnavailable: '浏览器未提供可访问的文件或文件夹，未更改连接。', folderDropInvalid: '拖入的data.js解析失败，未更改连接。',
+        folderReadDenied: '没有权限读取所选文件或文件夹。请重新连接，并允许访问。', folderInvalid: '所选 data.js 解析失败，未启用保存。',
         folderCreateConfirm: '所选文件夹中没有 data.js。确定用当前编辑器的内容在此创建一个新文件吗？', folderChanged: '该目录现在已有 data.js。请重新连接并读取它，再保存。',
         stFolderConn: '✓ 已连接（{name}）', stFolderConnNoName: '已选择',
-        stFolderNotConn: '未连接（请拖入文件夹）',
+        stFolderNotConn: '未连接（请拖入data.js或文件夹）',
+        localFileBackup: '单文件：保存前下载旧文件备份',
+        localFileHistory: '单文件保存的备份在浏览器下载位置。要使用databak历史备份，请拖入整个文件夹。',
+        localFileSaved: '已保存，并已发起旧文件备份下载：{name}',
+        localSaveBusy: '正在保存，请稍后再连接或重载。',
         stLoadedTime: '✓ 已加载（{time}）', stNoDataJs: '✗ 文件夹中未找到 data.js',
         stFetchLoaded: '✓ 通过 fetch 已加载', stSavedTime: '✓ 已保存（{time}）',
         stServerLoaded: '✓ 已从服务端加载', stServerLoadFail: '✗ 服务端加载失败',
@@ -1834,9 +1838,9 @@ const I18N = {
         toastPwdTooShort: '密码至少4位', toastAcctCreated: '账户已创建',
         toastBadLogin: '用户名或密码错误', toastSessExpired: '会话过期，请重新登录',
         toastServerUnavailable: '服务端不可用，请先完成 Cloudflare Pages 部署',
-        toastConnectFolderHint: '请把含 data.js 的整个文件夹拖到虚线框内',
-        toastConnectedLoaded: '已连接文件夹并加载 data.js',
-        toastLoadedFetch: '已通过 fetch 重载', toastLoadFail: '无法加载，请先连接文件夹',
+        toastConnectFolderHint: '请把data.js文件或含它的文件夹拖到虚线框内',
+        toastConnectedLoaded: '已连接并加载data.js',
+        toastLoadedFetch: '已通过 fetch 重载', toastLoadFail: '无法加载，请先连接data.js或文件夹',
         toastNoPermission: '未获得权限', toastSavedNoChange: '已保存（内容无变化，未创建备份）',
         toastSavedWithBackup: '已保存（旧版本已备份为 {name}）', toastSaved: '已保存',
         toastSaveFail: '保存失败', toastSaveLocalOk: '已保存，旧版本已备份为 {name}',
@@ -1894,7 +1898,7 @@ const I18N = {
         alertNoFolderRestore: '请先连接文件夹，否则无法立即写入 data.js。',
         alertRestoreFail: '恢复失败：{msg}', alertReadFail: '读取失败：{msg}',
         alertDeleteFail: '删除失败：{msg}', alertNoPermRW: '未获得读写权限。',
-        alertNeedFolderSave: '请先把含 data.js 的文件夹拖到虚线框内。', alertNoPermission: '未获得权限',
+        alertNeedFolderSave: '请先把data.js文件或含它的文件夹拖到虚线框内。', alertNoPermission: '未获得权限',
         langToggle: '🌐 EN',
         emojiSearchPh: '🔍 搜索分类...',
         emojiNotFound: '未找到匹配的 emoji 分类',
@@ -1934,7 +1938,7 @@ const I18N = {
         authSwitchMode: '↩ Switch Mode', authResetCred: 'Forgot password? Reset local credentials',
         topHome: '← Home', topHomeTitle: 'Back to home', topTitle: '⭐️ Bookmarks Config',
         modeBadgeOnline: '☁️ Online', modeBadgeLocal: '💻 Local',
-        folderDropTitle: 'Drop the entire folder containing data.js here', folderDropHelp: 'Drag the folder from your file manager. No click needed. Connecting does not save changes.', btnReload: '🔄 Reload data.js', btnHistory: '🕐 Backups',
+        folderDropTitle: 'Drop data.js or its containing folder here', folderDropHelp: 'Drag from your file manager. No click needed. Connecting only reads; click Save after editing.', btnReload: '🔄 Reload data.js', btnHistory: '🕐 Backups',
         btnDataSource: '📡 Source', btnImport: '📥 Import JS', btnExport: '👁 Preview/Export JS',
         btnExportCsv: '📤 Export CSV',
         btnImportCsv: '📥 Import CSV',
@@ -2243,19 +2247,23 @@ const I18N = {
         toastArchiveDownloadFail: 'Archive download failed: {e}',
         toastArchiveDeleted: 'Archive deleted: {k}',
         toastArchiveDeleteFail: 'Archive delete failed: {e}',
-        stSourceServer: 'Server: ', stSourceFolder: 'Folder: ', stNotConnected: 'Not connected',
+        stSourceServer: 'Server: ', stSourceFolder: 'Local file: ', stNotConnected: 'Not connected',
         stDataJs: 'data.js: ', stNotLoaded: 'Not loaded', stDataSource: 'Home source: ',
         stBackups: 'Backups: ', stEncKey: '🔐 Key: ',
         stEncKeyReady: '✓ Loaded (session)', stEncKeyNone: 'Not loaded',
         stItemsCount: '{n}',
         stApiOk: '✓ API OK', stApiFail: '✗ API unavailable',
-        folderReading: 'Reading data.js from the selected folder…', folderRechoose: 'Available for this session; drop the folder again next time.',
-        folderDropOne: 'Drop one folder at a time.', folderDropFile: 'Drop the entire folder containing data.js, not an individual file.',
-        folderDropUnavailable: 'The browser did not provide an accessible folder. Connection unchanged.', folderDropInvalid: 'Could not parse data.js in the dropped folder. Connection unchanged.',
-        folderReadDenied: 'Cannot read the selected folder. Reconnect and allow access.', folderInvalid: 'The selected data.js could not be parsed. Saving is not enabled.',
+        folderReading: 'Reading data.js…', folderRechoose: 'Available for this session; drop the file or folder again next time.',
+        folderDropOne: 'Drop one data.js file or one folder at a time.', folderDropFile: 'Only a data.js file or its containing folder is supported.',
+        folderDropUnavailable: 'The browser did not provide an accessible file or folder. Connection unchanged.', folderDropInvalid: 'Could not parse the dropped data.js. Connection unchanged.',
+        folderReadDenied: 'Cannot read the selected file or folder. Reconnect and allow access.', folderInvalid: 'The selected data.js could not be parsed. Saving is not enabled.',
         folderCreateConfirm: 'There is no data.js in the selected folder. Create one here using the current editor contents?', folderChanged: 'A data.js file now exists here. Reconnect and load it before saving.',
         stFolderConn: '✓ Connected ({name})', stFolderConnNoName: 'selected',
-        stFolderNotConn: 'Not connected (drop a folder above)',
+        stFolderNotConn: 'Not connected (drop data.js or a folder above)',
+        localFileBackup: 'Single file: download previous content before saving',
+        localFileHistory: 'Single-file backups go to your browser downloads. Drop the entire folder to use databak history.',
+        localFileSaved: 'Saved; download started for the previous content: {name}',
+        localSaveBusy: 'Saving. Please wait before connecting or reloading.',
         stLoadedTime: '✓ Loaded ({time})', stNoDataJs: '✗ data.js not found in folder',
         stFetchLoaded: '✓ Loaded via fetch', stSavedTime: '✓ Saved ({time})',
         stServerLoaded: '✓ Loaded from server', stServerLoadFail: '✗ Server load failed',
@@ -2378,9 +2386,9 @@ const I18N = {
         toastPwdTooShort: 'Password must be at least 4 characters', toastAcctCreated: 'Account created',
         toastBadLogin: 'Wrong username or password', toastSessExpired: 'Session expired, please login again',
         toastServerUnavailable: 'Server unavailable. Complete Cloudflare Pages deployment first',
-        toastConnectFolderHint: 'Drop the folder containing data.js into the outlined area',
-        toastConnectedLoaded: 'Folder connected and data.js loaded',
-        toastLoadedFetch: 'Reloaded via fetch', toastLoadFail: 'Cannot load. Connect a folder first',
+        toastConnectFolderHint: 'Drop data.js or its containing folder into the outlined area',
+        toastConnectedLoaded: 'Connected and loaded data.js',
+        toastLoadedFetch: 'Reloaded via fetch', toastLoadFail: 'Cannot load. Connect data.js or a folder first',
         toastNoPermission: 'Permission denied', toastSavedNoChange: 'Saved (no change, no backup)',
         toastSavedWithBackup: 'Saved (previous backed up as {name})', toastSaved: 'Saved',
         toastSaveFail: 'Save failed', toastSaveLocalOk: 'Saved. Previous backed up as {name}',
@@ -2438,7 +2446,7 @@ const I18N = {
         alertNoFolderRestore: 'Connect a folder first.',
         alertRestoreFail: 'Restore failed: {msg}', alertReadFail: 'Read failed: {msg}',
         alertDeleteFail: 'Delete failed: {msg}', alertNoPermRW: 'Read/write permission denied.',
-        alertNeedFolderSave: 'Drop the folder containing data.js into the outlined area first.', alertNoPermission: 'Permission denied',
+        alertNeedFolderSave: 'Drop data.js or its containing folder into the outlined area first.', alertNoPermission: 'Permission denied',
         langToggle: '🌐 中',
         emojiSearchPh: '🔍 Search category...',
         emojiNotFound: 'No matching emoji category',
@@ -2623,7 +2631,7 @@ let currentSection = BUILTIN_SECTIONS[0].key;
 let editingCardIndex = -1, editingSubIndex = -1, editingCardDraft = null;
 let folderHandle = null, dataJsHandle = null;
 const LS_FOLDER_PENDING = 'bm_cfg_folder_pending';
-let localFolderAttempt = 0, folderSessionOnly = false;
+let localFolderAttempt = 0, folderSessionOnly = false, localSaveInProgress = false;
 let moveFromIndex = -1;
 let movingCardSourceSection = null, movingCardSourceIndex = -1;
 let promotingSubIndex = -1;
@@ -3529,7 +3537,7 @@ async function enterMain() {
     } else {
         const attempt = localFolderAttempt;
         const restored = await tryRestoreFolder();
-        if (!restored && attempt === localFolderAttempt && !folderHandle && !$('dataStatus').dataset.folderError) {
+        if (!restored && attempt === localFolderAttempt && !folderHandle && !dataJsHandle && !$('dataStatus').dataset.folderError) {
             const fetched = await tryFetchLoadDataJs();
             if (!fetched && attempt === localFolderAttempt) toast(t('toastConnectFolderHint'));
         }
@@ -3541,9 +3549,11 @@ function updateStatus() {
         $('folderStatus').textContent = onlineAvailable ? t('stApiOk') : t('stApiFail');
         $('folderStatus').className = onlineAvailable ? 'st-ok' : 'st-warn';
     } else {
-        $('folderDropName').textContent = folderHandle ? t('stFolderConn', { name: folderHandle.name || t('stFolderConnNoName') }) : '';
-        if (folderHandle) {
-            const name = folderHandle.name || t('stFolderConnNoName');
+        const connected = folderHandle || dataJsHandle;
+        $('folderDropName').textContent = connected ? t('stFolderConn', { name: connected.name || t('stFolderConnNoName') }) : '';
+        if (connected && !folderHandle) $('folderDropName').textContent += ' · ' + t('localFileBackup');
+        if (connected) {
+            const name = connected.name || t('stFolderConnNoName');
             $('folderStatus').textContent = t('stFolderConn', { name }) + (folderSessionOnly ? ' ' + t('folderRechoose') : ''); $('folderStatus').className = 'st-ok';
         } else { $('folderStatus').textContent = t('stFolderNotConn'); $('folderStatus').className = 'st-warn'; }
     }
@@ -3684,7 +3694,7 @@ async function logout_online() {
 /* ================================================================
    Local FSA
 ================================================================ */
-// Reading a folder never needs write access; ask for write only on an explicit write action.
+// Reading a local file or folder never needs write access; ask for write only on an explicit write action.
 async function requireLocalPermission(h, mode) {
     const options = { mode };
     try {
@@ -3695,7 +3705,7 @@ async function requireLocalPermission(h, mode) {
 }
 function reportFolderProblem(msg) {
     toast(msg, 6000);
-    if (!folderHandle) { $('folderStatus').textContent = msg; $('folderStatus').className = 'st-warn'; }
+    if (!folderHandle && !dataJsHandle) { $('folderStatus').textContent = msg; $('folderStatus').className = 'st-warn'; }
     return false;
 }
 function isLocalFileDrag(e) {
@@ -3704,6 +3714,7 @@ function isLocalFileDrag(e) {
 async function dropFolder(e) {
     if (!isLocalFileDrag(e)) return;
     e.preventDefault();
+    if (localSaveInProgress) return reportFolderProblem(t('localSaveBusy'));
     const items = Array.from(e.dataTransfer.items).filter(item => item.kind === 'file');
     if (items.length !== 1) return reportFolderProblem(t('folderDropOne'));
     if (!items[0].getAsFileSystemHandle) return reportFolderProblem(t('folderDropUnavailable'));
@@ -3712,21 +3723,22 @@ async function dropFolder(e) {
     // The drag data store is protected after this event: obtain the promise before yielding.
     try { h = await items[0].getAsFileSystemHandle(); } catch (_) { /* handled below */ }
     if (attempt !== localFolderAttempt || currentMode !== MODE_LOCAL) return false;
-    if (!h || h.kind !== 'directory') return reportFolderProblem(t(h?.kind === 'file' ? 'folderDropFile' : 'folderDropUnavailable'));
+    if (!h || !['file', 'directory'].includes(h.kind)) return reportFolderProblem(t('folderDropUnavailable'));
+    if (h.kind === 'file' && h.name.toLowerCase() !== 'data.js') return reportFolderProblem(t('folderDropFile'));
     return connectChosenFolder(h, attempt);
 }
 async function connectChosenFolder(h, attempt) {
     if (attempt !== localFolderAttempt || currentMode !== MODE_LOCAL) return false;
-    // Do not restore the old directory on refresh if remembering this selection fails.
+    // Do not restore the old handle on refresh if remembering this selection fails.
     const selection = Date.now().toString(36) + Math.random().toString(36);
     const loaded = await afterFolderConnected(h, attempt, true);
-    if (loaded && folderHandle === h && attempt === localFolderAttempt && currentMode === MODE_LOCAL) {
+    if (loaded && (folderHandle === h || dataJsHandle === h) && attempt === localFolderAttempt && currentMode === MODE_LOCAL) {
         safeLS('set', LS_FOLDER_PENDING, selection);
-        // Remembering the directory is optional; a stalled or failed IndexedDB write must not block this session.
+        // Remembering the handle is optional; a stalled or failed IndexedDB write must not block this session.
         idbSet('folderHandle', h).then(() => {
             if (safeLS('get', LS_FOLDER_PENDING) === selection) safeLS('del', LS_FOLDER_PENDING);
         }).catch(() => {
-            if (folderHandle !== h || attempt !== localFolderAttempt || currentMode !== MODE_LOCAL) return;
+            if ((folderHandle !== h && dataJsHandle !== h) || attempt !== localFolderAttempt || currentMode !== MODE_LOCAL) return;
             folderSessionOnly = true; updateStatus();
         });
     }
@@ -3746,10 +3758,10 @@ async function afterFolderConnected(h, attempt, fromDrop = false) {
     const loaded = await loadDataJsFromFolder(h, attempt, fromDrop);
     if (attempt !== localFolderAttempt || currentMode !== MODE_LOCAL) return false;
     if (loaded) toast(t('toastConnectedLoaded'));
-    if (folderHandle === h) void refreshBackupStatus_local();
+    if (folderHandle === h || dataJsHandle === h) void refreshBackupStatus_local();
     return loaded;
 }
-async function loadDataJsFromFolder(h = folderHandle, attempt = localFolderAttempt, fromDrop = false) {
+async function loadDataJsFromFolder(h = folderHandle || dataJsHandle, attempt = localFolderAttempt, fromDrop = false) {
     if (!h) return false;
     const active = () => attempt === localFolderAttempt && currentMode === MODE_LOCAL;
     if (!active()) return false;
@@ -3762,20 +3774,21 @@ async function loadDataJsFromFolder(h = folderHandle, attempt = localFolderAttem
     }
     let key = 'stReadFail', fh;
     try {
-        fh = await h.getFileHandle('data.js');
+        if (h.kind === 'file' && h.name.toLowerCase() !== 'data.js') return reportFolderProblem(t('folderDropFile'));
+        fh = h.kind === 'file' ? h : await h.getFileHandle('data.js');
         const file = await fh.getFile(), text = await file.text();
         if (!active()) return false;
         if (await parseAndLoad(text, active, fromDrop)) {
             if (!active()) return false;
             folderSessionOnly = false; delete status.dataset.folderError;
-            folderHandle = h; dataJsHandle = fh; updateStatus();
+            folderHandle = h.kind === 'file' ? null : h; dataJsHandle = fh; updateStatus();
             status.textContent = t('stLoadedTime', { time: new Date(file.lastModified).toLocaleString() });
             status.className = 'st-ok'; return true;
         }
         key = fromDrop ? 'folderDropInvalid' : 'folderInvalid';
     } catch (e) {
         if (!active()) return false;
-        if (!fh && e.name === 'NotFoundError') { key = 'stNoDataJs'; if (!fromDrop) folderHandle = h; }
+        if (h.kind !== 'file' && !fh && e.name === 'NotFoundError') { key = 'stNoDataJs'; if (!fromDrop) folderHandle = h; }
         else if (e.name === 'NotAllowedError' || e.name === 'SecurityError') key = 'folderReadDenied';
     }
     if (!active()) return false;
@@ -3794,53 +3807,66 @@ async function tryFetchLoadDataJs() {
     } catch (e) { return false; }
 }
 async function saveDataJs_local() {
-    if (!folderHandle) { alert(t('alertNeedFolderSave')); return; }
-    const dir = folderHandle, creating = !dataJsHandle;
-    if (!await requireLocalPermission(dir, 'readwrite')) return;
-    if (creating && !confirm(t('folderCreateConfirm'))) return;
-
-    const needPwd = customSectionsMeta.some(c => c.encrypted && !c.locked);
-    if (needPwd && !getEncPassword()) { toast(t('toastEncNoSessionPwd')); openUnlockModal(); return; }
-
-    let content;
-    try { content = await generateDataJs(); }
-    catch (e) { alert(t('alertSaveFail', { msg: e.message })); return; }
-
+    if (localSaveInProgress) return;
+    if (!folderHandle && !dataJsHandle) { alert(t('alertNeedFolderSave')); return; }
+    const dir = folderHandle, originalFile = dataJsHandle, creating = !dataJsHandle, attempt = localFolderAttempt;
+    const active = () => dir === folderHandle && originalFile === dataJsHandle && attempt === localFolderAttempt && currentMode === MODE_LOCAL;
+    localSaveInProgress = true; $('btnSave').disabled = true;
     try {
-        let backupName = null, bakDir = null, oldText = '';
+        if (!await requireLocalPermission(dir || originalFile, 'readwrite') || !active()) return;
+        if (creating && !confirm(t('folderCreateConfirm'))) return;
+
+        const needPwd = customSectionsMeta.some(c => c.encrypted && !c.locked);
+        if (needPwd && !getEncPassword()) { toast(t('toastEncNoSessionPwd')); openUnlockModal(); return; }
+
+        let content;
+        try { content = await generateDataJs(); }
+        catch (e) { alert(t('alertSaveFail', { msg: e.message })); return; }
+
         try {
-            const oldHandle = await dir.getFileHandle('data.js');
-            if (creating) { alert(t('folderChanged')); return; }
-            oldText = await (await oldHandle.getFile()).text();
-        } catch (e) { if (e.name !== 'NotFoundError') throw e; }
-        if (dir !== folderHandle || currentMode !== MODE_LOCAL) return;
-        const changed = oldText !== content;
-        if (oldText && oldText.trim() && changed) {
+            let backupName = null, bakDir = null, oldText = '', oldFile = null;
             try {
-                bakDir = await dir.getDirectoryHandle('databak', { create: true });
-                backupName = 'data_' + timestamp() + '.js';
-                const bakFh = await bakDir.getFileHandle(backupName, { create: true });
-                const bw = await bakFh.createWritable(); await bw.write(oldText); await bw.close();
-            } catch (e) { backupName = null; }
-        }
-        const fh = await dir.getFileHandle('data.js', { create: true });
-        const w = await fh.createWritable(); await w.write(content); await w.close(); dataJsHandle = fh;
-        let cleaned = 0; if (bakDir) { try { cleaned = await pruneOldBackups_local(bakDir); } catch (e) {} }
-        const file = await fh.getFile();
-        $('dataStatus').textContent = t('stSavedTime', { time: new Date(file.lastModified).toLocaleString() });
-        $('dataStatus').className = 'st-ok';
-        let msg;
-        if (!changed) msg = t('toastSavedNoChange');
-        else if (backupName) { msg = t('toastSaveLocalOk', { name: backupName }); if (cleaned > 0) msg += t('toastSaveLocalCleaned', { n: cleaned }); }
-        else msg = t('toastSaved');
-        toast(msg);
+                const oldHandle = dir ? await dir.getFileHandle('data.js') : originalFile;
+                if (creating) { alert(t('folderChanged')); return; }
+                oldFile = await oldHandle.getFile();
+                oldText = await oldFile.text();
+            } catch (e) { if (e.name !== 'NotFoundError') throw e; }
+            if (!active()) return;
+            const changed = oldText !== content;
+            if (oldText && oldText.trim() && changed) {
+                if (!dir) {
+                    backupName = 'data_' + timestamp() + '.js';
+                    const a = document.createElement('a');
+                    const backupUrl = URL.createObjectURL(new Blob([await oldFile.arrayBuffer()], { type: 'text/javascript;charset=utf-8' }));
+                    a.href = backupUrl; a.download = backupName; a.click();
+                    setTimeout(() => URL.revokeObjectURL(backupUrl), 1000);
+                } else try {
+                    bakDir = await dir.getDirectoryHandle('databak', { create: true });
+                    backupName = 'data_' + timestamp() + '.js';
+                    const bakFh = await bakDir.getFileHandle(backupName, { create: true });
+                    const bw = await bakFh.createWritable(); await bw.write(oldText); await bw.close();
+                } catch (e) { backupName = null; }
+            }
+            if (!active()) return;
+            const fh = dir ? await dir.getFileHandle('data.js', { create: true }) : originalFile;
+            const w = await fh.createWritable(); await w.write(content); await w.close(); dataJsHandle = fh;
+            let cleaned = 0; if (bakDir) { try { cleaned = await pruneOldBackups_local(bakDir); } catch (e) {} }
+            const file = await fh.getFile();
+            $('dataStatus').textContent = t('stSavedTime', { time: new Date(file.lastModified).toLocaleString() });
+            $('dataStatus').className = 'st-ok';
+            let msg;
+            if (!changed) msg = t('toastSavedNoChange');
+            else if (backupName) { msg = t(dir ? 'toastSaveLocalOk' : 'localFileSaved', { name: backupName }); if (cleaned > 0) msg += t('toastSaveLocalCleaned', { n: cleaned }); }
+            else msg = t('toastSaved');
+            toast(msg);
 
-        // ★ 保存成功 → 清空 localStorage 中的 comment override + 配置后台 dirty 标志
-        clearCommentOverrides();
-        clearConfigDirty();   // 内部已会调用 refreshPendingBanner
+            // ★ 保存成功 → 清空 localStorage 中的 comment override + 配置后台 dirty 标志
+            clearCommentOverrides();
+            clearConfigDirty();   // 内部已会调用 refreshPendingBanner
 
-        await refreshBackupStatus_local();
-    } catch (e) { alert(t('alertSaveFail', { msg: e.message })); }
+            await refreshBackupStatus_local();
+        } catch (e) { alert(t('alertSaveFail', { msg: e.message })); }
+    } finally { localSaveInProgress = false; $('btnSave').disabled = false; }
 }
 async function pruneOldBackups_local(bakDir) {
     const arr = [];
@@ -3870,8 +3896,12 @@ async function listBackups_local() {
         arr.sort((a, b) => b.modified - a.modified); return arr;
     } catch (e) { return []; }
 }
-async function refreshBackupStatus_local() { const list = await listBackups_local(); $('bakStatus').textContent = t('stItemsCount', { n: list.length }); }
+async function refreshBackupStatus_local() {
+    if (!folderHandle && dataJsHandle) { $('bakStatus').textContent = t('localFileBackup'); return; }
+    const list = await listBackups_local(); $('bakStatus').textContent = t('stItemsCount', { n: list.length });
+}
 async function openHistoryModal_local() {
+    if (!folderHandle && dataJsHandle) { toast(t('localFileHistory'), 6000); return; }
     if (!folderHandle) { alert(t('toastNeedFolder')); return; }
     const list = await listBackups_local();
     $('historyHint').innerHTML = t('historyHintLocal');
@@ -3928,9 +3958,10 @@ async function handleBackupAction_local(act, bak) {
    Dispatch
 ================================================================ */
 async function doReload() {
+    if (currentMode === MODE_LOCAL && localSaveInProgress) { toast(t('localSaveBusy')); return; }
     if (currentMode === MODE_ONLINE) { await loadData_online(); await refreshBackupStatus_online(); await loadSourceStatus_online(); }
     else {
-        if (folderHandle) { if (!await requireLocalPermission(folderHandle, 'read')) return; await loadDataJsFromFolder(); await refreshBackupStatus_local(); }
+        if (folderHandle || dataJsHandle) { if (!await requireLocalPermission(folderHandle || dataJsHandle, 'read')) return; await loadDataJsFromFolder(); await refreshBackupStatus_local(); }
         else { const ok = await tryFetchLoadDataJs(); if (ok) toast(t('toastLoadedFetch')); else toast(t('toastLoadFail')); }
     }
     autoPromptUnlockIfNeeded();

@@ -302,6 +302,12 @@ function __txt(s) {
 function __safeUrl(u) {
     var s = String(u == null ? '' : u).trim();
     if (!s) return '';
+    // A site-root link is relative to this site's folder when opened directly from disk.
+    // Prefix with '.' before URL resolution so file: does not use the drive root.
+    if (s.charAt(0) === '/' && s.charAt(1) !== '/' && s.charAt(1) !== '\\' &&
+        typeof window !== 'undefined' && window.location && window.location.protocol === 'file:') {
+        return new URL('.' + s, window.location.href).href;
+    }
     if (/^(?:https?:|mailto:|tel:|\/|#|\?)/i.test(s)) return s;
     return '#';
 }

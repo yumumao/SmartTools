@@ -127,7 +127,9 @@ python3 -c "import secrets; print(secrets.token_urlsafe(48))"
 2. 用 **Chrome / Edge** 打开 `index.html`（建议用任意本地服务器，如 `python -m http.server`，不要用 `file://`）
 3. 访问 `config.html`，选择「💻 本地模式」
 4. 首次使用时设置用户名密码（哈希后仅存于当前浏览器）
-5. 从文件管理器把含有`data.js`的整个文件夹拖到虚线框内。连接只读取文件，编辑后点击**保存**才会写入。
+5. 从文件管理器把`data.js`文件或含它的整个文件夹拖到虚线框内。连接只读取文件，编辑后点击**保存**才会写入。单文件方式在保存变更前下载旧文件备份；文件夹方式仍将历史备份保存在`databak`中。
+
+同站点文件链接可以填写`/about.html`或`/tools/xxx.html`：线上从域名根目录打开，本地直接打开HTML时从SmartTools页面所在文件夹打开。链接数据无需分成两套。
 
 ### 方式三：纯静态只读
 

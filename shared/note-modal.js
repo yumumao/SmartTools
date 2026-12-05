@@ -217,6 +217,7 @@
      * 图片 ![alt](src) 的 src 单独走 imgUrl 白名单，允许 data:image/。
      */
     function safeMdUrl(u) {
+        if (typeof global.__safeUrl === 'function') return global.__safeUrl(u);
         var s = String(u || '').trim();
         if (!s) return '';
         if (/^(?:https?:|mailto:|tel:|\/|#|\?)/i.test(s)) return s;
@@ -438,9 +439,8 @@
         var rawUrl = card.url || card.descUrl || card.mailto || '';
         if (!rawUrl) return;
         // 协议白名单：拒绝 javascript: 等危险协议
-        var s = String(rawUrl).trim();
-        var url = /^(?:https?:|mailto:|tel:|\/|#|\?)/i.test(s) ? s : '';
-        if (!url) return;
+        var url = safeMdUrl(rawUrl);
+        if (!url || url === '#') return;
         if (card.isLocal) window.location.href = url;
         else              window.open(url, '_blank', 'noopener,noreferrer');
     }
