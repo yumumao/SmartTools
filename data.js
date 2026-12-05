@@ -48,9 +48,9 @@
 
 /* __META_START__ */
 window.APP_DATA_META = {
-    version:   '2026-12-05-002',
-    updatedAt: '2026-12-05T18:24:32.484Z',
-    source:    'kv'
+    version:   '2026-12-05-003',
+    updatedAt: '2026-12-05T19:33:46.994Z',
+    source:    'github'
 };
 /* __META_END__ */
 
